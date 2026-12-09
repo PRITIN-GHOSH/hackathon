@@ -224,21 +224,27 @@ export default function App() {
 
     if (trimmedText.length > MAX_TEXT_LENGTH) {
       setValidationError(
-        `Text exceeds the ${MAX_TEXT_LENGTH.toLocaleString()}-character limit.`,
+        language === 'hi'
+          ? `टेक्स्ट ${MAX_TEXT_LENGTH.toLocaleString()} अक्षरों की सीमा से अधिक है।`
+          : `Text exceeds the ${MAX_TEXT_LENGTH.toLocaleString()}-character limit.`,
       );
       return;
     }
 
     if (trimmedText.length > 0 && trimmedText.length < MIN_TEXT_LENGTH && !hasMedia) {
       setValidationError(
-        `Please enter at least ${MIN_TEXT_LENGTH} characters of text, or attach audio, image, or video.`,
+        language === 'hi'
+          ? `कृपया कम से कम ${MIN_TEXT_LENGTH} अक्षर लिखें, या ऑडियो, चित्र या वीडियो संलग्न करें।`
+          : `Please enter at least ${MIN_TEXT_LENGTH} characters of text, or attach audio, image, or video.`,
       );
       return;
     }
 
     if (trimmedText.length === 0 && !hasMedia) {
       setValidationError(
-        'Please enter a message, record or upload voice audio, attach an image, or upload a short video to analyze.',
+        language === 'hi'
+          ? 'विश्लेषण के लिए कृपया संदेश लिखें, आवाज़ रिकॉर्ड/अपलोड करें, चित्र या छोटा वीडियो संलग्न करें।'
+          : 'Please enter a message, record or upload voice audio, attach an image, or upload a short video to analyze.',
       );
       return;
     }
@@ -328,7 +334,11 @@ export default function App() {
       }
 
       if (!data || !('extraction' in data) || !('verification' in data)) {
-        setApiError('Server returned an unexpected response structure.');
+        setApiError(
+          language === 'hi'
+            ? 'सर्वर से अनपेक्षित प्रतिक्रिया प्राप्त हुई।'
+            : 'Server returned an unexpected response structure.',
+        );
         return;
       }
 
@@ -349,7 +359,11 @@ export default function App() {
     } catch (err) {
       if (seqId !== requestSeqRef.current) return;
       if (err instanceof Error && err.name === 'AbortError') return;
-      setApiError('Network error while contacting RescueEcho analysis service. Please try again.');
+      setApiError(
+        language === 'hi'
+          ? 'RescueEcho विश्लेषण सेवा से संपर्क करने में नेटवर्क त्रुटि। कृपया पुनः प्रयास करें।'
+          : 'Network error while contacting RescueEcho analysis service. Please try again.',
+      );
     } finally {
       if (seqId === requestSeqRef.current) {
         setIsAnalyzing(false);
@@ -360,11 +374,11 @@ export default function App() {
   const handleFollowUpSubmit = async (
     status: 'answered' | 'skipped' | 'unknown',
     answerText?: string,
-  ) => {
+  ): Promise<boolean> => {
     if (hasStaleResults || isSubmittingFollowUp || !baseAnalysis?.extraction.nextBestQuestion) return false;
     if (!window.confirm(language === 'hi'
       ? 'रिपोर्ट का संदर्भ और यह फ़ॉलो-अप Google Gemini को भेजें?'
-      : 'Send the report context and this follow-up to Google Gemini?')) return;
+      : 'Send the report context and this follow-up to Google Gemini?')) return false;
 
     const question = baseAnalysis.extraction.nextBestQuestion;
     abortControllerRef.current?.abort();
@@ -399,7 +413,7 @@ export default function App() {
         | { error?: string }
         | null;
 
-      if (seqId !== requestSeqRef.current) return;
+      if (seqId !== requestSeqRef.current) return false;
 
       if (!response.ok || !data || !('extraction' in data)) {
         const message =
@@ -407,15 +421,20 @@ export default function App() {
             ? data.error
             : `Follow-up update failed (HTTP ${response.status}).`;
         setFollowUpError(message);
-        return;
+        return false;
       }
 
       setBaseAnalysis(data);
       return true;
     } catch {
       if (seqId === requestSeqRef.current) {
-        setFollowUpError('Network error updating follow-up question.');
+        setFollowUpError(
+          language === 'hi'
+            ? 'फ़ॉलो-अप प्रश्न अपडेट करने में नेटवर्क त्रुटि।'
+            : 'Network error updating follow-up question.',
+        );
       }
+      return false;
     } finally {
       if (seqId === requestSeqRef.current) {
         setIsSubmittingFollowUp(false);
@@ -487,10 +506,12 @@ export default function App() {
             <div className="flex items-center justify-between gap-4">
               <div className="space-y-1">
                 <div className="font-display text-base font-bold text-slate-900">
-                  Preparing your summary…
+                  {language === 'hi' ? 'आपका सारांश तैयार हो रहा है…' : 'Preparing your summary…'}
                 </div>
                 <p className="text-sm text-slate-600">
-                  Reviewing your message and any files you added.
+                  {language === 'hi'
+                    ? 'आपके संदेश और संलग्न फ़ाइलों की समीक्षा की जा रही है।'
+                    : 'Reviewing your message and any files you added.'}
                 </p>
               </div>
               <div className="w-8 h-8 rounded-full border-2 border-slate-200 border-t-teal-600 animate-spin shrink-0" />
@@ -580,7 +601,9 @@ export default function App() {
             RescueEcho
           </div>
           <div>
-            Emergency Helpline (India): 112 (ERSS, Ministry of Home Affairs)
+            {language === 'hi'
+              ? 'आपातकालीन हेल्पलाइन (भारत): 112 (ERSS, गृह मंत्रालय)'
+              : 'Emergency Helpline (India): 112 (ERSS, Ministry of Home Affairs)'}
           </div>
         </div>
       </footer>
