@@ -70,14 +70,17 @@ export async function readJsonBody(req: IncomingMessage & { body?: unknown }): P
 
   const chunks: Buffer[] = [];
   let totalBytes = 0;
-  const maxBytes = 45 * 1024 * 1024;
+  const isVercel = process.env.VERCEL === '1';
+  const maxBytes = isVercel ? 4_500_000 : 45 * 1024 * 1024;
 
   for await (const chunk of req) {
     const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
     totalBytes += buf.length;
     if (totalBytes > maxBytes) {
       throw new AnalysisServiceError(
-        'Combined request payload exceeds the 45 MB limit. Please reduce media sizes.',
+        isVercel
+          ? 'Combined request payload exceeds Vercel serverless 4.5 MB limit. Reduce media sizes or run locally for up to 45 MB.'
+          : 'Combined request payload exceeds the 45 MB limit. Please reduce media sizes.',
         413,
         'PAYLOAD_TOO_LARGE',
       );

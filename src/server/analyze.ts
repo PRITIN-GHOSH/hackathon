@@ -672,7 +672,12 @@ export async function invokeGeminiWithFallback(
       if (!isTransientOrFailoverError(primaryErr)) {
         throw primaryErr;
       }
+      const primaryStatus =
+        typeof primaryErr === 'object' && primaryErr !== null && 'status' in primaryErr
+          ? Number((primaryErr as { status?: unknown }).status)
+          : 0;
       if (
+        primaryStatus === 404 ||
         isQuotaError(primaryErr) ||
         (primaryErr instanceof Error && primaryErr.name === 'AttemptTimeoutError')
       ) {
