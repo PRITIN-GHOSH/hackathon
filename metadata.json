@@ -1,0 +1,6 @@
+{
+  "name": "RescueEcho",
+  "description": "Hear the Danger Behind the Words — Emergency intelligence tool that detects contradictions between reassuring language and physical risk circumstances.",
+  "requestFramePermissions": ["microphone", "camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
